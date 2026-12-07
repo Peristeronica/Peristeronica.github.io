@@ -11,7 +11,7 @@ const breakVideos = [
   "EdmNMbOKG7U", "Eg1HiljZtLM", "hVxheu2sZbo", "72rL7zn7TMQ",
 ];
 const volumeKey = "cafe.youtube.volume";
-const defaultVolume = 40; // Same default as the Caffeina WORKS YouTube player.
+const defaultVolume = 10;
 const minute = 60_000;
 const byId = (id) => document.getElementById(id);
 const form = byId("timer");
@@ -40,7 +40,7 @@ try {
   if (saved !== null) {
     const preference = JSON.parse(saved);
     if (Number.isInteger(preference?.volume) && preference.volume >= 0 && preference.volume <= 100) {
-      volume = preference.volume;
+      volume = normalizeWorkVolume(preference.volume);
       muted = preference.muted === true;
     }
   }
@@ -62,6 +62,11 @@ function saveVolume() {
   }
 }
 
+// YouTube uses integer percentages, so the work volume must be even.
+function normalizeWorkVolume(value) {
+  return Math.min(100, Math.round(value / 2) * 2);
+}
+
 function volumeScale() {
   return session?.phase === "break" ? 0.5 : 1;
 }
@@ -69,7 +74,7 @@ function volumeScale() {
 function applyVolume() {
   if (!ready) return;
   volumeReadAfter = Date.now() + 1000;
-  player.setVolume(Math.round(volume * volumeScale()));
+  player.setVolume(volume * volumeScale());
   if (muted) player.mute();
   else player.unMute();
 }
@@ -80,12 +85,12 @@ function capturePlayerVolume() {
   if (!Number.isFinite(current) || current < 0 || current > 100) return;
   const nextMuted = player.isMuted();
   const scale = volumeScale();
-  const changed = current !== Math.round(volume * scale);
+  const changed = current !== volume * scale;
   if (changed || nextMuted !== muted) {
-    if (changed) volume = Math.min(100, Math.round(current / scale));
+    if (changed) volume = normalizeWorkVolume(current / scale);
     muted = nextMuted;
     saveVolume();
-    if (current !== Math.round(volume * scale)) applyVolume();
+    if (current !== volume * scale) applyVolume();
   }
 }
 
@@ -166,7 +171,7 @@ workInput.addEventListener("input", () => {
 });
 
 volumeInput.addEventListener("input", () => {
-  volume = Number(volumeInput.value);
+  volume = normalizeWorkVolume(volumeInput.valueAsNumber);
   muted = false;
   saveVolume();
   applyVolume();
