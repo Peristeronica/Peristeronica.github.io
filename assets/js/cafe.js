@@ -1,5 +1,14 @@
 "use strict";
 
+const cafeTitles = [
+  "喫茶店",
+  "喫茶店です。",
+  "喫茶店？",
+];
+const cafeTitle = cafeTitles[Math.floor(Math.random() * cafeTitles.length)];
+document.title = cafeTitle;
+document.querySelector(".cafe-header h1").textContent = cafeTitle;
+
 const workVideo = "2YCfFgpx43U";
 // The supplied "24-hour BGM" playlist, indexed by local hour (00:00 to 23:00).
 const breakVideos = [
