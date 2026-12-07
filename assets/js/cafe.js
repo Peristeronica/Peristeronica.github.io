@@ -1,11 +1,61 @@
 "use strict";
 
+const defaultCafeTitle = "喫茶店";
+const defaultCafeTitleChance = 0.5;
+const cafeVisitKey = "cafe.hasVisited";
 const cafeTitles = [
-  "喫茶店",
   "喫茶店です。",
   "喫茶店？",
+  "喫茶店です、ここは。",
+  "喫茶店ですね。",
+  "喫茶店ですが。",
+  "喫茶店でしょうか。",
+  "喫茶店ということで。",
+  "喫茶店でした。",
+  "喫茶店ですか？",
+  "喫茶店でございます。",
+  "喫茶店かと。",
+  "喫茶店ではあります。",
+  "喫茶店でございますか？",
+  "喫茶店、でしょうか。",
+  "喫茶店かもしれません。",
+  "喫茶店といいますか。",
+  "喫茶店では？",
+  "もしかして：喫茶店",
+  "喫茶店（仮）",
+  "喫茶店とみられます。",
+  "喫茶店である可能性",
+  "喫茶店と考えられる。",
+  "喫茶店と推定される。",
+  "喫茶店と仮定する。",
+  "喫茶店の可能性があります。",
+  "判決：被告人を喫茶店に処す",
+  "喫茶店[要出典]",
+  "喫茶店[出典不明]",
+  "喫茶店でないとは言えない",
+  "喫茶店であることの証明は省略する。",
+  "しかし警部、ここが喫茶店でしょうか？",
+  "今ここに、喫茶店が来なかったか！？",
+  "バカモン！そいつが喫茶店だ！"
 ];
-const cafeTitle = cafeTitles[Math.floor(Math.random() * cafeTitles.length)];
+function chooseCafeTitle() {
+  try {
+    if (localStorage.getItem(cafeVisitKey) === null) {
+      localStorage.setItem(cafeVisitKey, "1");
+      return defaultCafeTitle;
+    }
+  } catch {
+    return defaultCafeTitle;
+  }
+
+  if (!cafeTitles.length || Math.random() < defaultCafeTitleChance) {
+    return defaultCafeTitle;
+  }
+
+  return cafeTitles[Math.floor(Math.random() * cafeTitles.length)];
+}
+
+const cafeTitle = chooseCafeTitle();
 document.title = cafeTitle;
 document.querySelector(".cafe-header h1").textContent = cafeTitle;
 
